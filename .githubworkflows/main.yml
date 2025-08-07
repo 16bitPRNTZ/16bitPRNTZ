@@ -1,0 +1,44 @@
+# Name of the GitHub Actions workflow
+name: Frontend CI/CD
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push events but only for the "main" branch
+  push:
+    branches: [ main ]
+  # Triggers the workflow on pull request events for the "main" branch
+  pull_request:
+    branches: [ main ]
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This job is named "build-and-test"
+  build-and-test:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Step 1: Checks out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Sets up a specific version of Node.js for use in your workflow
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          # Caches npm dependencies to speed up future workflow runs
+          cache: 'npm'
+
+      # Step 3: Installs project dependencies using 'npm ci' for faster, reliable installs
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Runs the linter command defined in your package.json
+      - name: Run linter
+        run: npm run lint
+
+      # Step 5: Runs the test command defined in your package.json
+      - name: Run tests
+        run: npm test
